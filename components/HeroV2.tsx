@@ -31,7 +31,7 @@ const fields = [
 
 export default function HeroV2() {
   return (
-    <section className="relative min-h-screen flex flex-col justify-center overflow-hidden bg-[#050505]">
+    <section className="relative min-h-screen flex flex-col justify-center overflow-hidden">
 
       {/* ── Background video (loops, muted, autoplay) ──────────── */}
       <video

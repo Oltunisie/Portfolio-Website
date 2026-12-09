@@ -247,7 +247,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 
 export default function ProjectsV2() {
   return (
-    <section id="projects" className="bg-[#050505] px-6 md:px-16 lg:px-24 py-32">
+    <section id="projects" className="px-6 md:px-16 lg:px-24 py-32">
 
       {/* ── Section header ──────────────────────────────────────── */}
       <motion.div

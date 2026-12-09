@@ -188,8 +188,8 @@ function ModelSection({ src, title, explodedSrc }: { src: string; title: string;
   const closeOverlay = () => { setViewMode("model"); setIsExploded(false); };
 
   return (
-    <section className="py-20">
-      <div className="px-6 md:px-16 lg:px-24 mb-8">
+    <section className="py-4">
+      <div className="mb-8">
         <div className="flex items-center gap-6">
           <span className="text-[10px] tracking-[0.3em] text-[#c4a97e]"
             style={{ fontFamily: "var(--font-geist-mono)" }}>// 03</span>
@@ -199,7 +199,7 @@ function ModelSection({ src, title, explodedSrc }: { src: string; title: string;
         </div>
       </div>
 
-      <div className="relative mx-6 md:mx-16 lg:mx-24 border border-[#181410] bg-[#030303] h-[560px]">
+      <div className="relative border border-[#181410] bg-[#030303] h-[560px]">
 
         {/* model-viewer (hidden in overlay modes) */}
         <div
@@ -331,6 +331,58 @@ function StatCallout({ stats }: { stats: { value: string; unit: string; label: s
   );
 }
 
+/* ─── Section shell: sticky left label + narrow content column ── */
+/* The section number + title live in a column that stays pinned on
+   the left while the content scrolls past on the right — and the
+   content itself is capped to a comfortable reading measure instead
+   of stretching edge-to-edge. */
+function SectionShell({
+  num, title, children, wide = false, className = "",
+}: {
+  num?: string;
+  title?: string;
+  children: React.ReactNode;
+  wide?: boolean;
+  className?: string;
+}) {
+  return (
+    <section className={`relative mx-auto max-w-[1180px] px-6 md:px-10 py-16 md:py-24 ${className}`}>
+      <div className="grid md:grid-cols-[180px_1fr] lg:grid-cols-[220px_1fr] gap-8 md:gap-12 lg:gap-20">
+        {/* Sticky label rail */}
+        <div className="md:sticky md:top-24 md:self-start">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-10% 0px" }}
+            transition={{ duration: 0.5 }}
+          >
+            {num && (
+              <div className="text-[10px] tracking-[0.3em] text-[#c4a97e] mb-3"
+                style={{ fontFamily: "var(--font-geist-mono)" }}>// {num}</div>
+            )}
+            {title && (
+              <h2 className="text-xl md:text-2xl font-light text-[#f0e6d3] tracking-tight leading-tight"
+                style={{ fontFamily: "var(--font-space-grotesk)" }}>{title}</h2>
+            )}
+            <div className="mt-4 h-px w-10 bg-[#2e2010] hidden md:block" />
+          </motion.div>
+        </div>
+
+        {/* Content column */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-8% 0px" }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className={wide ? "min-w-0" : "min-w-0 max-w-[680px]"}
+        >
+          {children}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
 /* ─── Main page ──────────────────────────────────────────────── */
 export default function ProjectPageClientV2({ project }: { project: Project }) {
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
@@ -376,7 +428,7 @@ export default function ProjectPageClientV2({ project }: { project: Project }) {
   })();
 
   return (
-    <div className="min-h-screen bg-[#050505] text-[#f0e6d3]">
+    <div className="min-h-screen text-[#f0e6d3]">
 
       {/* ── Parallax hero ─────────────────────────────────────── */}
       <div ref={heroRef} className="relative h-[70vh] overflow-hidden">
@@ -459,51 +511,30 @@ export default function ProjectPageClientV2({ project }: { project: Project }) {
       {/* ── Big stat callout ──────────────────────────────────── */}
       {calloutStats.length > 0 && <StatCallout stats={calloutStats} />}
 
-      {/* ── Brief, two columns ───────────────────────────────── */}
-      <section className="py-20 px-6 md:px-16 lg:px-24">
-        <div className="flex items-center gap-6 mb-10">
-          <span className="text-[10px] tracking-[0.3em] text-[#c4a97e]"
-            style={{ fontFamily: "var(--font-geist-mono)" }}>// 01</span>
-          <h2 className="text-2xl font-light text-[#f0e6d3] tracking-tight"
-            style={{ fontFamily: "var(--font-space-grotesk)" }}>Overview</h2>
-          <div className="flex-1 h-px bg-[#1a1208]" />
-        </div>
+      {/* ── Brief ─────────────────────────────────────────────── */}
+      <SectionShell num="01" title="Overview">
+        <p className="text-lg md:text-xl text-[#b5a584] font-light leading-relaxed"
+          style={{ fontFamily: "var(--font-space-grotesk)" }}>
+          {project.description}
+        </p>
 
-        <div className="grid md:grid-cols-2 gap-12 md:gap-20">
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-lg text-[#a89876] font-light leading-relaxed"
-            style={{ fontFamily: "var(--font-space-grotesk)" }}>
-            {project.description}
-          </motion.p>
-
-          {/* Goals */}
-          {project.goals && (
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="space-y-3">
-              {project.goals.slice(0, 4).map((g, i) => (
-                <div key={i} className="flex gap-3 items-start">
-                  <span className="shrink-0 text-[#c4a97e] text-[10px] mt-1"
-                    style={{ fontFamily: "var(--font-geist-mono)" }}>◆</span>
-                  <p className="text-sm text-[#9a8a6a] leading-relaxed"
-                    style={{ fontFamily: "var(--font-space-grotesk)" }}>{g}</p>
-                </div>
-              ))}
-            </motion.div>
-          )}
-        </div>
-      </section>
+        {project.goals && (
+          <div className="mt-10 space-y-3 border-t border-[#161108] pt-8">
+            {project.goals.slice(0, 4).map((g, i) => (
+              <div key={i} className="flex gap-3 items-start">
+                <span className="shrink-0 text-[#c4a97e] text-[10px] mt-1.5"
+                  style={{ fontFamily: "var(--font-geist-mono)" }}>◆</span>
+                <p className="text-sm text-[#9a8a6a] leading-relaxed"
+                  style={{ fontFamily: "var(--font-space-grotesk)" }}>{g}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </SectionShell>
 
       {/* ── Featured media band (prominent, near the top) ─────── */}
       {project.featured && (project.featured.video || project.featured.image) && (
-        <section className="px-6 md:px-16 lg:px-24 pb-4">
+        <section className="mx-auto max-w-[1180px] px-6 md:px-10 pb-4">
           <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-[2px] bg-[#181410] border border-[#181410]">
             {project.featured.video && (
               <figure className="relative bg-black overflow-hidden">
@@ -547,27 +578,23 @@ export default function ProjectPageClientV2({ project }: { project: Project }) {
       {project.process && project.process.length > 0 && project.process.map((step, stepIdx) => (
         <div key={stepIdx}>
           {/* Section header */}
-          <section className="py-16 px-6 md:px-16 lg:px-24">
-            <h2 className="text-2xl font-light text-[#f0e6d3] tracking-tight"
-              style={{ fontFamily: "var(--font-space-grotesk)" }}>
-              {step.title}
-            </h2>
-            <p className="text-lg text-[#d4c5a9] leading-relaxed mt-6"
+          <SectionShell num={String(stepIdx + 2).padStart(2, "0")} title={step.title}>
+            <p className="text-lg text-[#d4c5a9] leading-relaxed"
               style={{ fontFamily: "var(--font-space-grotesk)" }}>
               {step.description}
             </p>
-          </section>
+          </SectionShell>
 
           {/* 3D Model for Design section */}
           {stepIdx === 0 && modelSrc && (
-            <div className="px-6 md:px-16 lg:px-24 pb-16">
+            <div className="mx-auto max-w-[1180px] px-6 md:px-10 pb-16">
               <ModelSection src={modelSrc} title={project.title} explodedSrc={explodedSrc} />
             </div>
           )}
 
           {/* Design images */}
           {stepIdx === 0 && project.design && project.design.length > 0 && (
-            <section className="px-6 md:px-16 lg:px-24 pb-16">
+            <section className="mx-auto max-w-[1180px] px-6 md:px-10 pb-16">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {project.design.map((img, i) => (
                   <motion.div key={i} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
@@ -593,7 +620,7 @@ export default function ProjectPageClientV2({ project }: { project: Project }) {
 
           {/* Analysis section images */}
           {stepIdx === 1 && project.analysis && project.analysis.length > 0 && (
-            <section className="px-6 md:px-16 lg:px-24 pb-16">
+            <section className="mx-auto max-w-[1180px] px-6 md:px-10 pb-16">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {project.analysis.map((img, i) => (
                   <motion.div key={i} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
@@ -619,7 +646,7 @@ export default function ProjectPageClientV2({ project }: { project: Project }) {
 
           {/* Tests section images */}
           {stepIdx === 2 && project.tests && project.tests.length > 0 && (
-            <section className="px-6 md:px-16 lg:px-24 pb-16">
+            <section className="mx-auto max-w-[1180px] px-6 md:px-10 pb-16">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {project.tests.map((img, i) => (
                   <motion.div key={i} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
@@ -662,7 +689,7 @@ export default function ProjectPageClientV2({ project }: { project: Project }) {
 
           {/* Static Fire section with videos (smaller) */}
           {stepIdx === 3 && videos.length > 0 && (
-            <section className="px-6 md:px-16 lg:px-24 pb-16">
+            <section className="mx-auto max-w-[1180px] px-6 md:px-10 pb-16">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {videos.map((v, i) => (
                   <div key={i}>
@@ -695,7 +722,7 @@ export default function ProjectPageClientV2({ project }: { project: Project }) {
 
           {/* Hydrostatic / final step images (integration) */}
           {stepIdx === 3 && project.integration && project.integration.length > 0 && (
-            <section className="px-6 md:px-16 lg:px-24 pb-16">
+            <section className="mx-auto max-w-[1180px] px-6 md:px-10 pb-16">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {project.integration.map((img, i) => (
                   <motion.div key={i} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
@@ -721,7 +748,7 @@ export default function ProjectPageClientV2({ project }: { project: Project }) {
 
           {/* App screenshots, shown uncropped in a phone-friendly row */}
           {stepIdx === 3 && project.appScreens && project.appScreens.length > 0 && (
-            <section className="px-6 md:px-16 lg:px-24 pb-16">
+            <section className="mx-auto max-w-[1180px] px-6 md:px-10 pb-16">
               <div className="flex flex-wrap justify-center gap-6 md:gap-10">
                 {project.appScreens.map((s, i) => (
                   <motion.figure key={i}
@@ -751,19 +778,12 @@ export default function ProjectPageClientV2({ project }: { project: Project }) {
 
       {/* ── Experiments showcase (cards with optional PDF) ────── */}
       {project.experiments && project.experiments.length > 0 && (
-        <section className="py-20 px-6 md:px-16 lg:px-24">
-          <div className="flex items-center gap-6 mb-3">
-            <span className="text-[10px] tracking-[0.3em] text-[#c4a97e]"
-              style={{ fontFamily: "var(--font-geist-mono)" }}>// LAB</span>
-            <h2 className="text-2xl font-light text-[#f0e6d3] tracking-tight"
-              style={{ fontFamily: "var(--font-space-grotesk)" }}>The Experiments</h2>
-            <div className="flex-1 h-px bg-[#1a1208]" />
-          </div>
+        <SectionShell num="LAB" title="The Experiments" wide>
           <p className="mb-10 text-[10px] tracking-[0.2em] text-[#6b5a3e]"
             style={{ fontFamily: "var(--font-geist-mono)" }}>
             DETAILED WRITE-UPS LINKED ON EACH CARD · IN FRENCH
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1px] bg-[#181410]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-[1px] bg-[#181410]">
             {project.experiments.map((e, i) => (
               <motion.div key={i}
                 initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }}
@@ -790,19 +810,12 @@ export default function ProjectPageClientV2({ project }: { project: Project }) {
               </motion.div>
             ))}
           </div>
-        </section>
+        </SectionShell>
       )}
 
       {/* ── Project slides (embedded PDF) ─────────────────────── */}
       {project.slidesPdf && (
-        <section className="py-20 px-6 md:px-16 lg:px-24">
-          <div className="flex items-center gap-6 mb-8">
-            <span className="text-[10px] tracking-[0.3em] text-[#c4a97e]"
-              style={{ fontFamily: "var(--font-geist-mono)" }}>// DECK</span>
-            <h2 className="text-2xl font-light text-[#f0e6d3] tracking-tight"
-              style={{ fontFamily: "var(--font-space-grotesk)" }}>Project Slides</h2>
-            <div className="flex-1 h-px bg-[#1a1208]" />
-          </div>
+        <SectionShell num="DECK" title="Project Slides" wide>
           <div className="border border-[#181410] bg-[#030303]">
             <iframe
               src={`${BASE}/projects/${project.slug}/${project.slidesPdf}`}
@@ -823,27 +836,19 @@ export default function ProjectPageClientV2({ project }: { project: Project }) {
               <span className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
             </a>
           </div>
-        </section>
+        </SectionShell>
       )}
 
       {/* ── Failures & Solutions ──────────────────────────────── */}
       {project.failures && (
-        <section className="py-20 px-6 md:px-16 lg:px-24">
-          <div className="flex items-center gap-6 mb-10">
-            <span className="text-[10px] tracking-[0.3em] text-[#c4a97e]"
-              style={{ fontFamily: "var(--font-geist-mono)" }}>// 08</span>
-            <h2 className="text-2xl font-light text-[#f0e6d3] tracking-tight"
-              style={{ fontFamily: "var(--font-space-grotesk)" }}>Failures &amp; Solutions</h2>
-            <div className="flex-1 h-px bg-[#1a1208]" />
-          </div>
-          <div className="grid md:grid-cols-2 gap-12">
-            <p className="text-lg text-[#c4b5a0] leading-relaxed whitespace-pre-line"
-              style={{ fontFamily: "var(--font-space-grotesk)" }}>
-              {project.failures.body}
-            </p>
-            {project.failures.images && project.failures.images.length > 0 && (
-              <div className="space-y-4">
-                {project.failures.images.map((img, i) => (
+        <SectionShell num="08" title="Failures & Solutions">
+          <p className="text-lg text-[#c4b5a0] leading-relaxed whitespace-pre-line"
+            style={{ fontFamily: "var(--font-space-grotesk)" }}>
+            {project.failures.body}
+          </p>
+          {project.failures.images && project.failures.images.length > 0 && (
+            <div className="mt-8 space-y-4">
+              {project.failures.images.map((img, i) => (
                   <button key={i}
                     onClick={() => openLightbox(`${BASE}/projects/${project.slug}/${img.file}`, img.caption ?? "")}
                     className="group block w-full text-left">
@@ -859,31 +864,21 @@ export default function ProjectPageClientV2({ project }: { project: Project }) {
                     )}
                   </button>
                 ))}
-              </div>
-            )}
-          </div>
-        </section>
+            </div>
+          )}
+        </SectionShell>
       )}
 
       {/* ── Outcome ───────────────────────────────────────────── */}
       {project.outcome && (
-        <section className="py-20 px-6 md:px-16 lg:px-24">
-          <div className="flex items-center gap-6 mb-10">
-            <span className="text-[10px] tracking-[0.3em] text-[#c4a97e]"
-              style={{ fontFamily: "var(--font-geist-mono)" }}>// 09</span>
-            <h2 className="text-2xl font-light text-[#f0e6d3] tracking-tight"
-              style={{ fontFamily: "var(--font-space-grotesk)" }}>Outcome</h2>
-            <div className="flex-1 h-px bg-[#1a1208]" />
+        <SectionShell num="09" title="Outcome">
+          <div className="border-l-2 border-[#c4a97e] pl-6">
+            <p className="text-lg text-[#c4b5a0] leading-relaxed whitespace-pre-line"
+              style={{ fontFamily: "var(--font-space-grotesk)" }}>
+              {project.outcome}
+            </p>
           </div>
-          <div className="grid md:grid-cols-2 gap-12">
-            <div className="border-l-2 border-[#c4a97e] pl-6">
-              <p className="text-lg text-[#c4b5a0] leading-relaxed whitespace-pre-line"
-                style={{ fontFamily: "var(--font-space-grotesk)" }}>
-                {project.outcome}
-              </p>
-            </div>
-          </div>
-        </section>
+        </SectionShell>
       )}
 
       {/* ── Prev / Next ───────────────────────────────────────── */}

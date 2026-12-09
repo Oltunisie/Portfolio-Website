@@ -133,7 +133,7 @@ export default function ContactV2() {
   return (
     <section
       id="contact"
-      className="bg-[#050505] px-6 md:px-16 lg:px-24 pt-32 pb-20 border-t border-[#181410]"
+      className="px-6 md:px-16 lg:px-24 pt-32 pb-20 border-t border-[#181410]"
     >
       {/* ── Section header ──────────────────────────────────── */}
       <motion.div

@@ -26,6 +26,22 @@ body {
   transition: background 0.3s ease, color 0.3s ease;
 }
 
+/* ── Mission-control backdrop (replaces flat black) ────────────── */
+/* Warm radial glows in the top corners + a very faint engineering
+   grid, over a near-black base. Gives depth without competing with
+   content. Applied to the portfolio body below. */
+.mission-bg {
+  background-color: #050505;
+  background-image:
+    radial-gradient(1100px 560px at 12% -10%, rgba(196, 169, 126, 0.08), transparent 62%),
+    radial-gradient(1000px 520px at 112% -4%, rgba(150, 110, 60, 0.05), transparent 58%),
+    radial-gradient(1200px 900px at 50% 118%, rgba(120, 95, 55, 0.045), transparent 60%),
+    linear-gradient(rgba(135, 112, 76, 0.021) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(135, 112, 76, 0.021) 1px, transparent 1px);
+  background-size: auto, auto, auto, 62px 62px, 62px 62px;
+  background-attachment: fixed, fixed, fixed, scroll, scroll;
+}
+
 /* Smooth scrolling */
 html {
   scroll-behavior: smooth;

@@ -21,7 +21,7 @@ const fade = (delay = 0) => ({
 
 export default function AboutV2() {
   return (
-    <section id="about" className="bg-[#050505] px-6 md:px-16 lg:px-24 py-32">
+    <section id="about" className="px-6 md:px-16 lg:px-24 py-32">
 
       {/* ── Section header ──────────────────────────────────────── */}
       <motion.div {...fade()} className="mb-14">
