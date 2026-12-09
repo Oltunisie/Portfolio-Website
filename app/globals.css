@@ -91,6 +91,59 @@ html {
   background-size: 32px 32px;
 }
 
+/* ── Cryo Blueprint prototype ──────────────────────────────────── */
+.cryo {
+  position: relative;
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, #eef4fa 0%, #e4edf6 55%, #dde8f3 100%);
+  color: #0a1a2f;
+}
+/* Engineering blueprint grid: fine + coarse, with a soft vignette */
+.cryo-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(10, 60, 120, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10, 60, 120, 0.055) 1px, transparent 1px),
+    linear-gradient(rgba(10, 60, 120, 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10, 60, 120, 0.11) 1px, transparent 1px);
+  background-size: 28px 28px, 28px 28px, 140px 140px, 140px 140px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, black 55%, transparent 100%);
+          mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, black 55%, transparent 100%);
+}
+/* Cool cyan glow bloom behind the model */
+.cryo-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(600px 600px at 50% 42%, rgba(0, 148, 255, 0.10), transparent 70%),
+    radial-gradient(900px 500px at 85% 10%, rgba(120, 200, 255, 0.14), transparent 65%);
+}
+/* Frosted glass panel */
+.cryo-glass {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 14px;
+  box-shadow:
+    0 18px 50px -20px rgba(12, 60, 120, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+/* Caption cross-fade as beats change */
+.cryo-beat {
+  animation: cryoFade 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes cryoFade {
+  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+  to   { opacity: 1; transform: translateY(0);    filter: blur(0); }
+}
+
 /* model-viewer transparent background */
 model-viewer {
   background-color: transparent !important;
