@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { CryoModelHandle } from "./CryoExplodedModel";
+import CryoSheets from "./CryoSheets";
 
 const CryoExplodedModel = dynamic(() => import("./CryoExplodedModel"), { ssr: false });
 
@@ -180,18 +181,8 @@ export default function CryoHeroPrototype() {
         </div>
       </div>
 
-      {/* Closing panel */}
-      <section className="relative z-10 px-6 md:px-14 py-32 text-center">
-        <div className="cryo-glass inline-block px-10 py-8 max-w-xl">
-          <div className="text-[11px] tracking-[0.3em] text-[#0091ff] mb-3"
-            style={{ fontFamily: "var(--font-geist-mono)" }}>PROTOTYPE · CRYO BLUEPRINT</div>
-          <p className="text-lg text-[#0a1a2f] font-light leading-relaxed"
-            style={{ fontFamily: "var(--font-space-grotesk)" }}>
-            Scroll-driven explode, blueprint substrate, contextual readouts that track the model.
-            If this is the feeling, I roll it across the whole site.
-          </p>
-        </div>
-      </section>
+      {/* Full scrollable project sheets */}
+      <CryoSheets />
     </div>
   );
 }

@@ -184,6 +184,20 @@ html {
   box-shadow: 0 0 12px #0091ff;
   border-radius: 0 2px 2px 0;
 }
+/* Blueprint image frame */
+.cryo-frame {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(0, 145, 255, 0.22);
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 18px 44px -24px rgba(10, 60, 130, 0.45);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+.cryo-frame:hover {
+  border-color: rgba(0, 145, 255, 0.5);
+  box-shadow: 0 26px 60px -22px rgba(10, 100, 200, 0.5);
+}
+
 /* Caption cross-fade as beats change */
 .cryo-beat {
   animation: cryoFade 0.6s cubic-bezier(0.22, 1, 0.36, 1);
