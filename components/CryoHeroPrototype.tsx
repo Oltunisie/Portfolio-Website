@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { CryoModelHandle } from "./CryoExplodedModel";
 import CryoSheets from "./CryoSheets";
+import CryoChrome from "./CryoChrome";
 
 const CryoExplodedModel = dynamic(() => import("./CryoExplodedModel"), { ssr: false });
 
@@ -87,36 +88,7 @@ export default function CryoHeroPrototype() {
   const expl = (progress * 100).toFixed(0).padStart(2, "0");
 
   return (
-    <div className="cryo">
-      <div className="cryo-grid" aria-hidden />
-      <div className="cryo-glow" aria-hidden />
-
-      {/* Giant ghost watermark */}
-      <div className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden" aria-hidden>
-        <span className="cryo-watermark">PROMETHEUS</span>
-      </div>
-
-      {/* Corner crop marks */}
-      <div className="cryo-crop cryo-crop-tl" aria-hidden />
-      <div className="cryo-crop cryo-crop-tr" aria-hidden />
-      <div className="cryo-crop cryo-crop-bl" aria-hidden />
-      <div className="cryo-crop cryo-crop-br" aria-hidden />
-
-      {/* Top bar */}
-      <header className="fixed top-0 inset-x-0 z-40 flex items-center justify-between px-6 md:px-14 py-5">
-        <div className="flex items-center gap-3">
-          <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#0091ff] shadow-[0_0_14px_#0091ff]" />
-          <span className="text-[13px] tracking-[0.28em] text-[#0a1a2f] font-semibold"
-            style={{ fontFamily: "var(--font-geist-mono)" }}>OMAR LEMKECHER</span>
-        </div>
-        <nav className="hidden md:flex items-center gap-8 text-[11px] tracking-[0.22em] text-[#3f5572]"
-          style={{ fontFamily: "var(--font-geist-mono)" }}>
-          <span className="hover:text-[#0091ff] transition-colors cursor-pointer">WORK</span>
-          <span className="hover:text-[#0091ff] transition-colors cursor-pointer">ABOUT</span>
-          <span className="px-4 py-1.5 rounded-full text-white bg-[#0091ff] shadow-[0_6px_20px_-6px_#0091ff]">CONTACT</span>
-        </nav>
-      </header>
-
+    <CryoChrome watermark="PROMETHEUS">
       {/* Scroll-scrub hero */}
       <div ref={wrapRef} className="relative" style={{ height: "420vh" }}>
         <div className="sticky top-0 h-screen overflow-hidden">
@@ -183,6 +155,6 @@ export default function CryoHeroPrototype() {
 
       {/* Full scrollable project sheets */}
       <CryoSheets />
-    </div>
+    </CryoChrome>
   );
 }

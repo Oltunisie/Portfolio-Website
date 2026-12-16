@@ -1,4 +1,4 @@
-import CryoHeroPrototype from "@/components/CryoHeroPrototype";
+import CryoHome from "@/components/CryoHome";
 
 export const metadata = {
   title: "Prototype — Cryo Blueprint",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function PrototypePage() {
-  return <CryoHeroPrototype />;
+  return <CryoHome />;
 }
