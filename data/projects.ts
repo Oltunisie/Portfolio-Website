@@ -44,6 +44,101 @@ export type Project = {
 
 const projectsRaw: Project[] = [
   {
+    slug: "thrust-vectored-hopper",
+    specs: [
+      { label: "GOAL",            value: "Hover, hop and land on target" },
+      { label: "CONTROLLER",      value: "ESP32 (C++)"                   },
+      { label: "TEST MOTOR",      value: "A2212 1000 KV, 10 in prop"     },
+      { label: "THRUST SENSING",  value: "5 kg load cell, 91 samples/s"  },
+      { label: "FABRICATION",     value: "3D printed, no supports"       },
+      { label: "CURRENT PHASE",   value: "Motor characterization"        },
+    ],
+    title: "Thrust-Vectored Hopper",
+    description:
+      "A personal project to learn controls and embedded systems by building a small vehicle that hovers, hops and lands on a target by steering its own thrust. It is in progress: the 1D simulation, attitude sensing and a custom motor test stand are working, and I am now measuring the motor I will have to control.",
+    tags: ["Controls", "ESP32", "C++", "MATLAB", "Python", "3D Printing"],
+    period: "2026 – Present",
+    status: "In Progress",
+
+    problem: `Landing a vehicle on its own thrust means balancing an unstable system with a motor that reacts late and sensors that lie a little. I came to this from propulsion, with no controls background, and I wanted to understand every link of that chain by building it.
+
+The project is split into small steps, each adding a single new difficulty: simulate, sense, measure the motor, balance one axis, then fly.`,
+
+    goals: [
+      "Hover, make controlled hops and land on a target using thrust vectoring",
+      "Model the motor from measurements: thrust against throttle, and response time",
+      "Write and understand the control and embedded code, from simulation to flight computer",
+      "Keep it low cost: 3D printed parts and off-the-shelf electronics",
+    ],
+
+    myRole: `This is a solo project. I define the requirements, print, solder and assemble the hardware, run the tests and analyze the data. I wrote the 1D simulation and the motor control part of the firmware, and I use AI tools as a tutor and to speed up CAD and ground software.`,
+
+    process: [
+      {
+        title: "Thrust Stand",
+        description:
+          "Before controlling a motor, I need to know what it really does. The stand holds the motor on a load cell above a stiff printed column. The propeller blows upward, so thrust pushes straight down through the cell and the outgoing jet stays clear of the table. The column is a closed tube because an open one was estimated to be about 50 times softer in twist. Every part prints without supports.",
+      },
+      {
+        title: "Simulation & Sensing",
+        description:
+          "I started with a 1D vertical simulation in MATLAB: a PID controller with thrust limits, anti-windup, motor lag and a deliberate error in the assumed mass. On the hardware side, an ESP32 reads an IMU at 100 Hz. Left still for ten minutes, the integrated gyro angle drifted by 1.2 degrees while the accelerometer stayed noisy but centered, which is exactly why a complementary filter combines the two. I also characterized the load cell noise before trusting any thrust number.",
+      },
+      {
+        title: "Firmware & Ground Station",
+        description:
+          "The ESP32 drives the motor controller and streams thrust at 91 samples per second. The motor must be armed before it can spin, throttle is capped, every run stops by itself, and calibration is refused while armed. A Python ground station plots and records the data live, sends commands, and runs a frequency analysis on any part of a test I select. I wrote the simulation and the motor control firmware step by step to learn them, and used AI assistance for the CAD and the ground station.",
+      },
+      {
+        title: "First Motor Tests",
+        description:
+          "The first runs gave steady thrust at 10, 20 and 30 % throttle. A sharp vibration peak moved with throttle, which points to rotating imbalance rather than a resonance of the stand. At 91 samples per second, anything above 45 Hz folds back to a false frequency, so higher speeds need an independent measurement.",
+      },
+      {
+        title: "Next Steps",
+        description:
+          "Add an optical RPM sensor, record the full thrust curve and motor response time, then use that model to balance a single-axis arm. After that comes the gimbaled, coaxial-motor vehicle itself.",
+      },
+    ],
+
+    failures: {
+      body: `During an early test the motor started by itself while the interface showed zero throttle. Connecting the ground station was rebooting the ESP32, and for about a second the motor signal wire was left floating, so the motor controller could read electrical noise as a command. I added a pull-down resistor to hold the line low and changed the software so that connecting no longer resets the board.
+
+The propeller taught me another lesson. Thrust was low and unsteady, and the nut kept loosening. Flipping the propeller did not reverse the airflow: only the direction of rotation does. Matching propeller, rotation and thread direction gave the first clean, steady runs.`,
+    },
+
+    outcome: `The vehicle has not flown yet. What exists today is the foundation: a working simulation, characterized sensors, and a test stand with its own firmware and ground station that produces steady thrust measurements.
+
+The next milestone is a measured motor model, the piece that connects the simulation to real hardware.`,
+
+    model3d: "thrust_stand.glb",
+    model3dExploded: "thrust_stand.glb",
+
+    design: [
+      { file: "rpm_sensor.jpg", caption: "CAD: motor plate with the optical RPM sensor facing the motor (to be printed)" },
+      { file: "first_mount.jpg", caption: "First load cell mount, used for calibration before the full stand" },
+    ],
+
+    analysis: [
+      { file: "imu_drift.png", caption: "Ten-minute still test: the gyro angle drifts, the accelerometer does not" },
+      { file: "load_cell_noise.png", caption: "Load cell noise in fast and slow mode" },
+    ],
+
+    tests: [
+      { file: "ground_station.png", caption: "Ground station during an early motor test" },
+    ],
+
+    integration: [
+      { file: "throttle_steps.png", caption: "First steady thrust steps at 10, 20 and 30 % throttle" },
+      { file: "fft_analysis.png", caption: "Frequency analysis of a 10 % run: a single peak at 31.9 Hz" },
+    ],
+
+    media: [
+      { type: "image", file: "cover.jpg" },
+    ],
+  },
+
+  {
     slug: "liquid-propulsion-feed-system",
     title: "Liquid Propulsion Feed System",
     description:
@@ -439,6 +534,7 @@ We traced the root cause to a mismatch in our calculation values. To solve it, w
 const PROJECT_ORDER = [
   "liquid-propulsion-feed-system",
   "hybrid-rocket-feed-system",
+  "thrust-vectored-hopper",
   "pressure-vessel-analysis",
   "automatic-syringe-pump",
   "zero-g-experiments-cnes",
